@@ -9,29 +9,31 @@
     - gnupg
     - apt-transport-https
 
-- name: Add Erlang and RabbitMQ signing keys
-  ansible.builtin.get_url:
-    url: "{{ item.url }}"
-    dest: "{{ item.dest }}"
-    owner: root
-    group: root
-    mode: '0644'
-  with_items:
-    - { url: "{{ rabbitmq_deb_team_key }}",  dest: "{{ rabbitmq_deb_team_key_location }}" }
-    - { url: "{{ rabbitmq_deb_repo_key }}",  dest: "{{ rabbitmq_deb_repo_key_location }}" }
-    - { url: "{{ erlang_deb_repo_key }}",    dest: "{{ erlang_deb_repo_key_location }}" }
-
 - name: Add Erlang repository
-  ansible.builtin.apt_repository:
-    repo: "{{ erlang_deb_repository }}"
+  ansible.builtin.deb822_repository:
+    name: erlang
+    types: [deb]
+    uris:
+      - https://deb1.rabbitmq.com/rabbitmq-erlang/debian
+      - https://deb2.rabbitmq.com/rabbitmq-erlang/debian
+    suites: "{{ ansible_distribution_release }}"
+    components:
+      - main
+    signed_by: {{ rabbitmq_deb_team_key }}
     state: present
-    filename: "erlang.list"
 
 - name: Add RabbitMQ repository
-  ansible.builtin.apt_repository:
-    repo: "{{ rabbitmq_deb_repository }}"
+  ansible.builtin.deb822_repository:
+    name: rabbitmq
+    types: [deb]
+    uris:
+      - https://deb1.rabbitmq.com/rabbitmq-server/debian
+      - https://deb2.rabbitmq.com/rabbitmq-server/debian
+    suites: "{{ ansible_distribution_release }}"
+    components:
+      - main
+    signed_by: {{ rabbitmq_deb_team_key }}
     state: present
-    filename: "rabbitmq.list"
 
 - name: Install Erlang {{ erlang_version }}
   ansible.builtin.apt:

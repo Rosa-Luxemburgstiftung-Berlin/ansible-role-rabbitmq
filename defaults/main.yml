@@ -3,8 +3,8 @@ rabbitmq_daemon: rabbitmq-server
 rabbitmq_state: started
 rabbitmq_enabled: true
 
-erlang_version: 27.2-1
-rabbitmq_version: 4.0.5-1
+erlang_version: 1:29.1.3-1
+rabbitmq_version: 4.4.1-1
 
 # vhosts
 # https://docs.ansible.com/ansible/latest/collections/community/rabbitmq/rabbitmq_vhost_module.html
